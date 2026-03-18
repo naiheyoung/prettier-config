@@ -8,7 +8,7 @@ const config: Config = {
   bracketSpacing: true,
   checkIgnorePragma: true,
   embeddedLanguageFormatting: 'auto',
-  htmlWhitespaceSensitivity: 'css',
+  htmlWhitespaceSensitivity: 'ignore',
   jsxSingleQuote: true,
   objectWrap: 'preserve',
   plugins: [attrsSort, specifiersSort],
