@@ -1,7 +1,7 @@
 import type { Plugin } from 'prettier'
 import { AST } from './types'
 import { normalize } from './utils'
-import { parsers as tsParsers } from 'prettier/plugins/typescript.js'
+import tsParsers from 'prettier/plugins/typescript.js'
 
 const importRegex =
   /^(?:(?:\/\/[^\r\n]*\r?\n)|(?:\/\*(?:(?!\/\*)[\s\S])*?\*\/\r?\n))?import(?!\s+type\b)[\s\S]*?\s+from[ \t]+(?:.+)(?:\/\/[^\r\n]*)?\r?\n?$/gm
@@ -41,15 +41,15 @@ const commandProcess = (text: string) => {
 const specifiersSort: Plugin = {
   parsers: {
     typescript: {
-      ...tsParsers.typescript,
+      ...tsParsers.parsers.typescript,
       parse(text, options) {
-        const ast = tsParsers.typescript.parse(text, options)
+        const ast = tsParsers.parsers.typescript.parse(text, options)
         traverse(ast)
         return ast
       },
       preprocess(text, options) {
-        if (tsParsers.typescript.preprocess) {
-          text = tsParsers.typescript.preprocess(text, options) as string
+        if (tsParsers.parsers.typescript.preprocess) {
+          text = tsParsers.parsers.typescript.preprocess(text, options) as string
         }
         text = commandProcess(text)
         const firstLineRule = new RegExp(`^\/.*((?:${SPECIALLINES.join('|')}).*)\r?\n?`, 'i')

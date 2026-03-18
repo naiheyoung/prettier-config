@@ -1,7 +1,7 @@
 import type { Plugin } from 'prettier'
 import { AST, Rule } from './types'
 import { generateRule, mergeObject, normalize, toSort } from './utils'
-import { parsers as htmlParsers } from 'prettier/parser-html'
+import htmlParsers from 'prettier/parser-html'
 
 const importRegexWithVue =
   /(?<=<script\b[^>]*>[\s\S]*?)(?:(?:\/\/[^\r\n]*\r?\n)|(?:\/\*(?:(?!\/\*)[\s\S])*?\*\/\r?\n))?import[ \t]+.*?from[ \t]+.+(?=[\s\S]*?<\/script>)/g
@@ -59,23 +59,23 @@ const traverse = (node: AST) => {
 const attrsSort: Plugin = {
   parsers: {
     html: {
-      ...htmlParsers.html,
+      ...htmlParsers.parsers.html,
       parse(text, options) {
-        const ast: AST = htmlParsers.html.parse(text, options)
+        const ast: AST = htmlParsers.parsers.html.parse(text, options)
         traverse(ast)
         return ast
       }
     },
     vue: {
-      ...htmlParsers.vue,
+      ...htmlParsers.parsers.vue,
       parse(text, options) {
-        const ast = htmlParsers.vue.parse(text, options)
+        const ast = htmlParsers.parsers.vue.parse(text, options)
         traverse(ast)
         return ast
       },
       preprocess(text, options) {
-        if (htmlParsers.vue.preprocess) {
-          text = htmlParsers.vue.preprocess(text, options) as string
+        if (htmlParsers.parsers.vue.preprocess) {
+          text = htmlParsers.parsers.vue.preprocess(text, options) as string
         }
         text = text.replace(importRegexWithVue, i => {
           i = i.replace(importValuesRegex, (_, namedImports: string) => {
