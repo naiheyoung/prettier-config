@@ -1,6 +1,6 @@
 {
   "name": "@naiheyoung/prettier",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "packageManager": "pnpm@12.25.1",
   "description": "personal prettier configuration.",
   "homepage": "https://github.com/naiheyoung/prettier-config#readme",
