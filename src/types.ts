@@ -224,3 +224,11 @@ export type Rule = Partial<{
     Record<string, number>
 }> &
   Record<string, Record<string, number>>
+
+export interface AttributeSortOptions {
+  attrSort: boolean
+}
+
+export interface SpecifierSortOptions {
+  specifierSort: boolean
+}

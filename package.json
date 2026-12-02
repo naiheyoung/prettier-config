@@ -1,7 +1,7 @@
 {
   "name": "@naiheyoung/prettier",
   "version": "0.0.6",
-  "packageManager": "pnpm@10.28.0",
+  "packageManager": "pnpm@12.25.1",
   "description": "personal prettier configuration.",
   "homepage": "https://github.com/naiheyoung/prettier-config#readme",
   "author": "Naihe",
@@ -13,10 +13,17 @@
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "scripts": {
@@ -36,11 +43,11 @@
   ],
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
-    "fs-extra": "^11.3.3",
-    "prettier": "^3.8.1",
-    "tsdown": "0.20.3",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.18"
+    "fs-extra": "^11.4.1",
+    "prettier": "^3.10.1",
+    "tsdown": "^0.23.7",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public",

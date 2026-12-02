@@ -1,7 +1,7 @@
 import type { Plugin } from 'prettier'
+import tsParsers from 'prettier/plugins/typescript.js'
 import { AST } from './types'
 import { normalize } from './utils'
-import tsParsers from 'prettier/plugins/typescript.js'
 
 const importRegex =
   /^(?:(?:\/\/[^\r\n]*\r?\n)|(?:\/\*(?:(?!\/\*)[\s\S])*?\*\/\r?\n))?import(?!\s+type\b)[\s\S]*?\s+from[ \t]+(?:.+)(?:\/\/[^\r\n]*)?\r?\n?$/gm
@@ -39,15 +39,26 @@ const commandProcess = (text: string) => {
 }
 
 const specifiersSort: Plugin = {
+  options: {
+    specifierSort: {
+      type: 'boolean',
+      category: 'Global',
+      default: true,
+      description: 'Whether to sort the specifiers of TypeScript files.'
+    }
+  },
   parsers: {
     typescript: {
       ...tsParsers.parsers.typescript,
       parse(text, options) {
         const ast = tsParsers.parsers.typescript.parse(text, options)
-        traverse(ast)
+        if (options.specifierSort) {
+          traverse(ast)
+        }
         return ast
       },
       preprocess(text, options) {
+        if (!options.specifierSort) return text
         if (tsParsers.parsers.typescript.preprocess) {
           text = tsParsers.parsers.typescript.preprocess(text, options) as string
         }

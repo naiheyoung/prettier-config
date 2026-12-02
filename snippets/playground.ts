@@ -31,3 +31,5 @@ async function fetchUser(user: string) {
 
 /* named import */
 import A, { b, a, _c, _a } from 'xxx'
+
+import {a as b,f,c, e as d } from 'xxx'

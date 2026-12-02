@@ -1,7 +1,13 @@
+import type { PrettierConfig } from '@naiheyoung/prettier'
 import { describe, expect, it } from 'vitest'
 import * as prettier from 'prettier'
 import fs from 'fs-extra'
-import n from '../src/index'
+import n from '@naiheyoung/prettier'
+
+const op = Object.assign<PrettierConfig, PrettierConfig, PrettierConfig>({}, n, {
+  attrSort: false,
+  specifierSort: false
+})
 
 describe('sort attributes', () => {
   it('index.html', async () => {
@@ -25,7 +31,7 @@ describe('sort attributes', () => {
 
         <body class="font-sans dark:text-white dark:bg-hex-121212" border="1">
           <div id="root" class="w-full h-full"></div>
-          <noscript> Please enable JavaScript to use this application. </noscript>
+          <noscript>Please enable JavaScript to use this application.</noscript>
           <script>
             ;(function () {
               const prefersDark =
@@ -128,6 +134,7 @@ describe('sort specifiers', () => {
       import xxx from 'xxx'
       /* named import */
       import A, { a, b, _a, _c } from 'xxx'
+      import { a as b, c, e as d, f } from 'xxx'
 
       async function fn(user: string) {
         await fetch(\`https://api.example.com/\${user}\`)
@@ -147,6 +154,54 @@ describe('sort specifiers', () => {
         const { data } = await fetch(\`https://api.example.com/\${user}\`)
         return data
       }
+      "
+    `)
+  })
+
+  it('playground.ts with specifierSort disabled', async () => {
+    const source = await fs.readFile('snippets/playground.ts', 'utf-8')
+    expect(
+      await prettier.format(source, {
+        ...op,
+        parser: 'typescript'
+      })
+    ).toMatchInlineSnapshot(`
+      "// @ts-nocheck i know
+      import { b as a, c, a, _ } from 'xxx'
+      import type { b, c, a, _ } from 'xxx'
+      import XXX from 'xxx'
+      import xxx from 'xxx'
+
+      // import syntax
+      import type x from 'x'
+
+      /// tofun
+      const fn = async (user: string) => {
+        await fetch(\`https://api.example.com/\${user}\`)
+      }
+
+      /// tofun
+      const fn = (user: string) => {
+        fetch(\`https://api.example.com/\${user}\`)
+      }
+
+      /// toarrow
+      function fetchUser(user: string) {
+        fetch(\`https://api.example.com/\${user}\`).then(({ data }) => {
+          return data
+        })
+      }
+
+      /// toarrow
+      async function fetchUser(user: string) {
+        const { data } = await fetch(\`https://api.example.com/\${user}\`)
+        return data
+      }
+
+      /* named import */
+      import A, { b, a, _c, _a } from 'xxx'
+
+      import { a as b, f, c, e as d } from 'xxx'
       "
     `)
   })

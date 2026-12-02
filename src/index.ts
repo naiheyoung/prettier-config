@@ -1,8 +1,12 @@
 import type { Config } from 'prettier'
+import type { AttributeSortOptions, SpecifierSortOptions } from './types'
 import attrsSort from './attribute.sort.plugin'
 import specifiersSort from './specifier.sort.plugin'
 
-const config: Config = {
+interface PrettierConfig
+  extends Config, Partial<AttributeSortOptions>, Partial<SpecifierSortOptions> {}
+
+const config = {
   arrowParens: 'avoid',
   bracketSameLine: true,
   bracketSpacing: true,
@@ -21,6 +25,7 @@ const config: Config = {
   tabWidth: 2,
   trailingComma: 'none',
   vueIndentScriptAndStyle: false
-}
+} satisfies PrettierConfig
 
+export { type PrettierConfig, attrsSort, specifiersSort }
 export default config

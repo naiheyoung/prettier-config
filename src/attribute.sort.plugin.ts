@@ -1,7 +1,7 @@
 import type { Plugin } from 'prettier'
+import htmlParsers from 'prettier/plugins/html.js'
 import { AST, Rule } from './types'
 import { generateRule, mergeObject, normalize, toSort } from './utils'
-import htmlParsers from 'prettier/parser-html'
 
 const importRegexWithVue =
   /(?<=<script\b[^>]*>[\s\S]*?)(?:(?:\/\/[^\r\n]*\r?\n)|(?:\/\*(?:(?!\/\*)[\s\S])*?\*\/\r?\n))?import[ \t]+.*?from[ \t]+.+(?=[\s\S]*?<\/script>)/g
@@ -57,12 +57,22 @@ const traverse = (node: AST) => {
 }
 
 const attrsSort: Plugin = {
+  options: {
+    attrSort: {
+      type: 'boolean',
+      category: 'Global',
+      default: true,
+      description: 'Whether to sort the attributes of HTML and Vue files.'
+    }
+  },
   parsers: {
     html: {
       ...htmlParsers.parsers.html,
       parse(text, options) {
         const ast: AST = htmlParsers.parsers.html.parse(text, options)
-        traverse(ast)
+        if (options.attrSort) {
+          traverse(ast)
+        }
         return ast
       }
     },
@@ -70,13 +80,18 @@ const attrsSort: Plugin = {
       ...htmlParsers.parsers.vue,
       parse(text, options) {
         const ast = htmlParsers.parsers.vue.parse(text, options)
-        traverse(ast)
+        if (options.attrSort) {
+          traverse(ast)
+        }
         return ast
       },
       preprocess(text, options) {
+        if (!options.attrSort) return text
+
         if (htmlParsers.parsers.vue.preprocess) {
           text = htmlParsers.parsers.vue.preprocess(text, options) as string
         }
+
         text = text.replace(importRegexWithVue, i => {
           i = i.replace(importValuesRegex, (_, namedImports: string) => {
             namedImports = namedImports
