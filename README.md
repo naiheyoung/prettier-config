@@ -20,9 +20,12 @@ pnpm add -D @naiheyoung/prettier
 #### `.prettierrc.mjs`
 
 ```ts
-import n from '@naiheyoung/prettier'
+import { defineConfig } from '@naiheyoung/prettier'
 
-export default n
+export default defineConfig({
+  attrSort: false, // disable attribute sorting for HTML and Vue files
+  specifierSort: false // disable import specifier sorting for TypeScript file
+})
 ```
 
 ### Command Syntax Supported
